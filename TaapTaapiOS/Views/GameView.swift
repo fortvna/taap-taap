@@ -151,9 +151,13 @@ struct GameView: View {
                 }
             }
             .background(theme.panel, in: RoundedRectangle(cornerRadius: theme.corner + 8))
-            .overlay(RoundedRectangle(cornerRadius: theme.corner + 8).strokeBorder(theme.ink.opacity(0.09)))
+            .overlay {
+                RoundedRectangle(cornerRadius: theme.corner + 8).strokeBorder(theme.ink.opacity(0.09))
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Game board")
+            .accessibilityValue("\(viewModel.state.tapCount) hits, \(viewModel.state.misses) misses")
             .accessibilityIdentifier("game.board")
             if !compact { feedback }
         }
@@ -212,6 +216,8 @@ struct GameView: View {
         }
         .buttonStyle(.plain)
         .keyboardShortcut(KeyEquivalent(keys[index]), modifiers: [])
+        .accessibilityElement(children: .ignore)
+        .accessibilityActivationPoint(.center)
         .accessibilityIdentifier("tile.\(index)")
         .accessibilityLabel("Row \(index / columns + 1), column \(index % columns + 1), \(active ? (power?.title ?? "bright target") : "unlit")")
         .accessibilityHint(active ? "Tap to score" : "Tapping an unlit square breaks your combo")

@@ -124,7 +124,7 @@ struct HomeView: View {
                             Text(candidate.title)
                                 .font(.system(roomy ? .title : .headline, design: theme.fontDesign).bold())
                             if roomy {
-                                Text(candidate.subtitle).font(.subheadline)
+                                Text(modeDetail(candidate)).font(.subheadline)
                             }
                         }
                     }
@@ -140,6 +140,14 @@ struct HomeView: View {
             }
         }
         .frame(height: roomy ? 170 : (short ? 54 : 82))
+    }
+
+    private func modeDetail(_ mode: GameMode) -> String {
+        switch mode {
+        case .classic: "Three lives"
+        case .rush: "60 seconds"
+        case .zen: "Unlimited practice"
+        }
     }
 
     private func playerPanel(short: Bool) -> some View {

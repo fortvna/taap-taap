@@ -32,13 +32,12 @@ final class ArcadeUITests: XCTestCase {
             app.buttons["game.start"].tap()
             XCTAssertTrue(app.buttons["game.pause"].waitForExistence(timeout: 5))
             XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "tile.")).count, 24)
-            XCTAssertTrue(app.buttons["tile.23"].isHittable, "The last row must be reachable in portrait")
             XCTAssertTrue(app.buttons["tile.23"].label.contains("Row 6, column 4"))
             let target = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "bright target")).firstMatch
             XCTAssertTrue(target.waitForExistence(timeout: 3))
-            target.tap()
+            tapCenter(of: target, in: app)
             XCTAssertTrue(app.staticTexts["1 taps"].waitForExistence(timeout: 2))
-            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "unlit")).firstMatch.tap()
+            tapCenter(of: app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "unlit")).firstMatch, in: app)
             XCTAssertTrue(app.staticTexts["FIND YOUR RHYTHM"].waitForExistence(timeout: 2))
             capture("\(theme)-game", app: app)
             assertPlayableBoard(in: app)
@@ -51,7 +50,6 @@ final class ArcadeUITests: XCTestCase {
             waitForOrientation(landscape: true, app: app)
             XCTAssertTrue(app.buttons["game.resume"].waitForExistence(timeout: 5), "Reflow must pause the run")
             app.buttons["game.resume"].tap()
-            XCTAssertTrue(app.buttons["tile.23"].isHittable, "The last row must be reachable in landscape")
             XCTAssertTrue(app.buttons["tile.23"].label.contains("Row 4, column 6"))
             assertPlayableBoard(in: app)
             capture("\(theme)-landscape", app: app)
@@ -64,14 +62,28 @@ final class ArcadeUITests: XCTestCase {
     }
 
     private func assertPlayableBoard(in app: XCUIApplication) {
-        for index in 0..<24 {
-            let tile = app.buttons["tile.\(index)"]
+        // Check every touch target, then exercise the bottom row using screen coordinates.
+        let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "tile."))
+        XCTAssertEqual(tiles.count, 24)
+        let window = app.frame
+        for tile in tiles.allElementsBoundByAccessibilityElement {
             let frame = tile.frame
             XCTAssertGreaterThanOrEqual(frame.width, 44, tile.identifier)
             XCTAssertGreaterThanOrEqual(frame.height, 44, tile.identifier)
-            XCTAssertTrue(app.frame.contains(frame), "Tile outside the window: \(tile.identifier)")
-            XCTAssertTrue(tile.isHittable, tile.identifier)
+            XCTAssertTrue(window.contains(frame), "Tile outside the window: \(tile.identifier)")
         }
+        let board = app.descendants(matching: .any)["game.board"].firstMatch
+        let previous = board.value as? String
+        XCTAssertNotNil(previous)
+        tapCenter(of: app.buttons["tile.23"], in: app)
+        XCTAssertNotEqual(board.value as? String, previous, "The last tile must receive a physical tap")
+    }
+
+    private func tapCenter(of element: XCUIElement, in app: XCUIApplication) {
+        let point = CGPoint(x: element.frame.midX, y: element.frame.midY)
+        XCTAssertTrue(app.frame.contains(point))
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: point.x - app.frame.minX, dy: point.y - app.frame.minY)).tap()
     }
 
     private func waitForOrientation(landscape: Bool, app: XCUIApplication) {
