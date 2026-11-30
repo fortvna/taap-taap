@@ -157,7 +157,6 @@ struct GameView: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Game board")
-            .accessibilityValue("\(viewModel.state.tapCount) hits, \(viewModel.state.misses) misses")
             .accessibilityIdentifier("game.board")
             if !compact { feedback }
         }
@@ -216,7 +215,6 @@ struct GameView: View {
         }
         .buttonStyle(.plain)
         .keyboardShortcut(KeyEquivalent(keys[index]), modifiers: [])
-        .accessibilityElement(children: .ignore)
         .accessibilityActivationPoint(.center)
         .accessibilityIdentifier("tile.\(index)")
         .accessibilityLabel("Row \(index / columns + 1), column \(index % columns + 1), \(active ? (power?.title ?? "bright target") : "unlit")")
@@ -232,6 +230,10 @@ struct GameView: View {
         .font(.system(.subheadline, design: theme.fontDesign).bold())
         .foregroundStyle(viewModel.state.lastPoints == 0 && viewModel.state.feedbackID > 0 ? theme.danger : theme.accent)
         .frame(minHeight: 24)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(viewModel.state.feedback)
+        .accessibilityValue("\(viewModel.state.tapCount) hits, \(viewModel.state.misses) misses")
+        .accessibilityIdentifier("game.feedback")
     }
 
     private var statusStrip: some View {

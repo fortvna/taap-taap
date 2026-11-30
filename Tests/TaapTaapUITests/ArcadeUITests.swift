@@ -38,7 +38,7 @@ final class ArcadeUITests: XCTestCase {
             tapCenter(of: target, in: app)
             XCTAssertTrue(app.staticTexts["1 taps"].waitForExistence(timeout: 2))
             tapCenter(of: app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "unlit")).firstMatch, in: app)
-            XCTAssertTrue(app.staticTexts["FIND YOUR RHYTHM"].waitForExistence(timeout: 2))
+            XCTAssertEqual(app.descendants(matching: .any)["game.feedback"].label, "FIND YOUR RHYTHM")
             capture("\(theme)-game", app: app)
             assertPlayableBoard(in: app)
             app.buttons["game.pause"].tap()
@@ -72,11 +72,11 @@ final class ArcadeUITests: XCTestCase {
             XCTAssertGreaterThanOrEqual(frame.height, 44, tile.identifier)
             XCTAssertTrue(window.contains(frame), "Tile outside the window: \(tile.identifier)")
         }
-        let board = app.descendants(matching: .any)["game.board"].firstMatch
-        let previous = board.value as? String
+        let feedback = app.descendants(matching: .any)["game.feedback"]
+        let previous = feedback.value as? String
         XCTAssertNotNil(previous)
         tapCenter(of: app.buttons["tile.23"], in: app)
-        XCTAssertNotEqual(board.value as? String, previous, "The last tile must receive a physical tap")
+        XCTAssertNotEqual(feedback.value as? String, previous, "The last tile must receive a physical tap")
     }
 
     private func tapCenter(of element: XCUIElement, in app: XCUIApplication) {
