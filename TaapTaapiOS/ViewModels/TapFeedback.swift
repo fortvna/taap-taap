@@ -35,7 +35,7 @@ final class TapFeedback {
         #else
         let bundle = Bundle.main
         #endif
-        guard let data = NSDataAsset(name: NSDataAsset.Name(name), bundle: bundle)?.data,
+        guard let data = NSDataAsset(name: .init(name), bundle: bundle)?.data,
               let player = try? AVAudioPlayer(data: data) else { return nil }
         player.prepareToPlay()
         return player

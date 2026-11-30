@@ -182,7 +182,7 @@ struct GameView: View {
                             Circle().fill(theme.buttonInk)
                             Image(systemName: power?.symbol ?? "bolt.fill")
                                 .font(.system(size: diameter * 0.58, weight: .heavy))
-                                .foregroundStyle(theme.accent)
+                                .foregroundStyle(theme.ink)
                         }
                         .frame(width: diameter, height: diameter)
                         .position(x: space.size.width / 2, y: space.size.height / 2)
