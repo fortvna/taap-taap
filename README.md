@@ -36,13 +36,13 @@ Collectibles expire with their target. Sessions pause when the app becomes inact
 
 ## Three visual themes
 
-Choose a theme on the home screen; your selection is saved on the device.
+Open Settings on the home screen to change the theme or sound effects. Your preferences and current player are saved on the device.
 
 - **Studio (default):** blue and white, soft depth, rounded tiles, minimal ornament.
 - **Sakura:** original anime/Japanese-inspired art direction, pink petals, an ink palette, manga sunburst, and outlined panels.
 - **Cyber:** cyan/magenta neon, angular tiles, skyline graphics, and a retro perspective grid.
 
-The themes cover the home screen, board, controls, player creation, pause, leaderboard, and results. Artwork is drawn in SwiftUI, so it stays sharp on Retina displays without downloads. Targets have a distinct symbol, border, and timer; color is not the only cue. Hit effects respect Reduce Motion. iOS includes tap haptics.
+The themes cover the home screen, board, controls, player creation, pause, leaderboard, and results. Artwork is drawn in SwiftUI, so it stays sharp on Retina displays without downloads. Targets have a distinct symbol, border, and timer; color is not the only cue. Hit effects respect Reduce Motion. Hits play a rising chime. Misses play a lower, descending tone. Devices with haptic hardware also give a crisp impact or an error pattern. The iPad mini uses sound and visual feedback.
 
 Local profiles and older leaderboard data are preserved. Leaderboards are filtered by mode; old scores appear under Classic with a Legacy label because the scoring rules changed. Data is stored locally, without accounts or cloud sync.
 

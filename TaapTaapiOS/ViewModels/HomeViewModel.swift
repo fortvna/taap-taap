@@ -7,6 +7,16 @@ final class HomeViewModel: ObservableObject {
     @Published private(set) var players: [PlayerProfile] = []
     @Published private(set) var leaderboard: [LeaderboardEntry] = []
 
+    @Published private(set) var selectedPlayerID: UUID?
+    var selectedPlayer: PlayerProfile? {
+        players.first { $0.id == selectedPlayerID } ?? players.first
+    }
+
+    func selectPlayer(_ player: PlayerProfile) {
+        playerStore.selectPlayer(id: player.id)
+        selectedPlayerID = player.id
+    }
+
     private let playerStore: PlayerProfileStore
     private let leaderboardStore: LeaderboardStore
 
@@ -21,6 +31,7 @@ final class HomeViewModel: ObservableObject {
 
     func refresh() {
         players = playerStore.loadPlayers()
+        selectedPlayerID = playerStore.selectedPlayerID()
         leaderboard = leaderboardStore.loadEntries()
     }
 

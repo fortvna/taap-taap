@@ -27,7 +27,7 @@ let package = Package(
             name: "AppModule",
             dependencies: ["TaapTaapCore"],
             path: "App",
-            resources: [.process("Resources/Assets.xcassets")]
+            resources: [.process("Resources/Assets.xcassets"), .process("Resources/Feedback.xcassets")]
         ),
         .target(name: "TaapTaapCore")
     ]

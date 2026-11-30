@@ -169,18 +169,27 @@ struct GameView: View {
         } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: theme.corner * 0.6)
-                    .fill(active ? theme.target : theme.background)
+                    .fill(active ? theme.accent : theme.background)
                     .overlay {
                         RoundedRectangle(cornerRadius: theme.corner * 0.6)
-                            .strokeBorder(active ? theme.targetInk.opacity(0.3) : theme.ink.opacity(0.08), lineWidth: active ? 2 : 1)
+                            .strokeBorder(active ? theme.ink : theme.ink.opacity(0.08), lineWidth: active ? 3 : 1)
                     }
                     .shadow(color: active ? theme.target.opacity(theme == .cyber ? 0.6 : 0.3) : .clear, radius: active ? 14 : 0)
                 if active {
-                    Image(systemName: power?.symbol ?? "scope")
-                        .font(.system(size: 26, weight: .bold)).foregroundStyle(theme.targetInk)
+                    GeometryReader { space in
+                        let diameter = min(space.size.width, space.size.height) * 0.57
+                        ZStack {
+                            Circle().fill(theme.buttonInk)
+                            Image(systemName: power?.symbol ?? "bolt.fill")
+                                .font(.system(size: diameter * 0.58, weight: .heavy))
+                                .foregroundStyle(theme.accent)
+                        }
+                        .frame(width: diameter, height: diameter)
+                        .position(x: space.size.width / 2, y: space.size.height / 2)
+                    }
                     RoundedRectangle(cornerRadius: theme.corner * 0.6)
                         .trim(from: 0, to: viewModel.state.targetProgress)
-                        .stroke(theme.targetInk.opacity(0.5), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .stroke(theme.buttonInk.opacity(0.9), style: StrokeStyle(lineWidth: 3, lineCap: .round))
                         .padding(5)
                 }
                 #if os(macOS)
@@ -190,9 +199,9 @@ struct GameView: View {
                         Text(String(keys[index]).uppercased()).font(.system(size: 10, weight: .medium, design: .monospaced))
                         Spacer()
                     }
-                }.padding(9).foregroundStyle(active ? theme.targetInk.opacity(0.65) : theme.muted)
+                }.padding(9).foregroundStyle(active ? theme.buttonInk : theme.muted)
                 #endif
-                if showHit && hitTile == index && viewModel.state.lastPoints > 0 {
+                if !active && showHit && hitTile == index && viewModel.state.lastPoints > 0 {
                     Image(systemName: theme == .sakura ? "sparkles" : "plus")
                         .font(.title).foregroundStyle(theme.accent)
                         .transition(.scale.combined(with: .opacity))

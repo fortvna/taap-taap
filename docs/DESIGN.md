@@ -30,7 +30,7 @@ These are design references, not installed runtime dependencies. No third-party 
 
 Studio deliberately stays calm and conventional as the default. Sakura uses original manga-inspired shapes rather than borrowed characters. Cyber embraces the requested neon/retro vocabulary. Theme differences include backdrop, illustration, type, geometry, border weight, effects, and color—not only an accent-color swap.
 
-Layout: portrait uses score → timer → board → feedback. Wide windows place the board left and stats/boost help right. The home screen pairs a board preview with a player/mode panel, stacking them on narrow windows. The board has four columns and six rows (24 square cells). Short landscape windows use six columns and four rows, keeping the same 24 targets and moving feedback beside the board. Short windows can scroll rather than crop controls.
+Layout: portrait uses score → timer → board → feedback. Wide windows place the board left and stats/boost help right. The home screen keeps mode selection above the active player and play button. Settings and the mode leaderboard open separately. The board has four columns and six rows (24 square cells). Short landscape windows use six columns and four rows, keeping the same 24 targets and moving feedback beside the board. Short windows can scroll rather than crop controls.
 
 ## Rules and pacing
 
