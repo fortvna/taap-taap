@@ -2,7 +2,7 @@
 
 A reaction arcade for **iPhone, iPad, and native macOS**. Chase the bright square, build a combo, and catch power-ups as the board gets faster.
 
-**[Download the apps from Releases](https://github.com/fortvna/taap-taap/releases)** — universal Mac preview, iPhone/iPad package requiring your own signing, and an Xcode simulator app. [Installation instructions](docs/DOWNLOADS.md). The Mac preview is not notarized; the iOS IPA is unsigned.
+**Upstream releases.** [Download the original apps from Releases](https://github.com/fortvna/taap-taap/releases) — universal Mac preview, iPhone/iPad package requiring your own signing, and an Xcode simulator app. [Installation instructions](docs/DOWNLOADS.md). The Mac preview is not notarized; the iOS IPA is unsigned.
 
 <p>
   <img src="docs/previews/studio.png" width="240" alt="Studio theme on iPhone">
@@ -18,7 +18,7 @@ Theme previews from the previous 4×4 layout; the current game uses 24 squares. 
 - **Rush:** a 60-second score attack. Misses break your combo, but do not end the run.
 - **Zen:** untimed practice without losing lives. Pause and choose “Finish practice & save” to record a session.
 
-The board has **four columns and six rows (24 squares)** in every mode. Short landscape windows arrange the same 24 squares as six columns by four rows so the board stays visible.
+The board has **four columns and six rows (24 squares)** in every mode. Landscape windows arrange the same 24 squares as six columns by four rows so the board stays visible.
 
 Every target starts with a **five-second** window. Each hit or expired target multiplies the next window by **0.95**, down to **0.45 seconds** (one second in Zen). Correct taps move the light immediately; letting the timer expire moves it automatically and applies a penalty. The target always moves to a different square.
 
@@ -32,7 +32,7 @@ After every eight successful hits, the next target carries an equally likely col
 | Slow motion | Targets count down at half speed for five real seconds. The Rush clock keeps running. Collecting again refreshes the effect. |
 | Shield | Protects lives and combo from one mistake or timeout. Does not stack. |
 
-Collectibles expire with their target. Sessions pause when the app becomes inactive; resume explicitly when ready. Leaving an unfinished run discards its score. Replays count as new games.
+Collectibles expire with their target. Sessions pause when the app becomes inactive or the board changes between four and six columns; resume explicitly when ready. Leaving an unfinished run discards its score. Replays count as new games.
 
 ## Three visual themes
 
@@ -45,6 +45,18 @@ Choose a theme on the home screen; your selection is saved on the device.
 The themes cover the home screen, board, controls, player creation, pause, leaderboard, and results. Artwork is drawn in SwiftUI, so it stays sharp on Retina displays without downloads. Targets have a distinct symbol, border, and timer; color is not the only cue. Hit effects respect Reduce Motion. iOS includes tap haptics.
 
 Local profiles and older leaderboard data are preserved. Leaderboards are filtered by mode; old scores appear under Classic with a Legacy label because the scoring rules changed. Data is stored locally, without accounts or cloud sync.
+
+## Play on iPad mini
+
+The iPad mini edition includes a Swift Playground application. Unzip the playground archive in Files, open **Taap Taap.swiftpm** in the Swift Playground app, and tap **Run**. Use a version of Swift Playground that supports iPadOS 17 APIs. The game stores profiles and scores on the device.
+
+The playfield measures the available window after the controls and text have been laid out. Tiles are square with a minimum side of 44 points. The board rotates to six columns in landscape. Tap **Resume** when you are ready to continue. Narrow windows stack the score and board, and larger text can scroll when it needs more height.
+
+To rebuild the playground archive from this source, run `python3 scripts/package_ipad_playground.py`. The ZIP appears in `dist/`.
+
+For an installable IPA for a registered iPad mini, run the **Build iPad IPA** GitHub Actions workflow with **ad-hoc** signing. [Signing setup and artifact downloads](docs/DOWNLOADS.md#build-an-ipad-ipa-with-github-actions).
+
+For a signed standalone installation on a physical iPad, use the Xcode instructions below, select the TaapTaap scheme and your connected iPad mini, then press Run.
 
 ## Build and run
 
@@ -63,11 +75,11 @@ make build-ios  # Unsigned iPhone/iPad simulator build
 make build-mac  # Unsigned native macOS build
 ```
 
-Touch or click the bright tile. Hardware keyboard controls map each board row to **1234 / QWER / ASDF / ZXCV / 5678 / TYUI**; **Space** pauses/resumes. The board adapts to portrait, landscape, iPad split views, and resizable Mac windows. Large layouts show a side panel with the power-up guide.
+Touch or click the bright tile. Hardware keyboard controls follow the board rows. Portrait uses **1234 / QWER / ASDF / ZXCV / 5678 / TYUI** and landscape uses **123456 / QWERTY / ASDFGH / ZXCVBN**. **Space** pauses/resumes. The board adapts to portrait, landscape, iPad split views, and resizable Mac windows. Large layouts show a side panel with the power-up guide.
 
 ## Validation
 
-GitHub Actions runs core tests, builds both Apple apps, and exercises all themes, gameplay, pause/resume, and landscape on iPhone and iPad simulators. Screenshots and test result bundles are uploaded as the `apple-ui-results-iPhone` and `apple-ui-results-iPad` artifacts.
+GitHub Actions runs core tests, builds both Apple apps, and exercises all themes, gameplay, pause/resume, and landscape on iPhone, iPad, and iPad mini (A17 Pro) simulators. Screenshots and test result bundles are uploaded as the `apple-ui-results-iPhone` and `apple-ui-results-iPad` artifacts.
 
 The core tests cover score accumulation, combo caps, acceleration, expired taps, timer catch-up, all power-ups, pause/resume, mode end conditions, restart, and legacy persistence. Review simulator screenshots and run the [device checklist](docs/DESIGN.md) on real hardware, particularly Dynamic Type, VoiceOver, haptics, and reaction timing. Apple distribution signing, notarization, and App Store submission require developer credentials.
 

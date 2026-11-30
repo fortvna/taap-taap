@@ -3,6 +3,7 @@ import TaapTaapCore
 
 struct HomeView: View {
     @Environment(\.gameTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage("taap.theme") private var selectedTheme: GameTheme = .studio
     @ObservedObject var viewModel: HomeViewModel
     var onStartGame: (PlayerProfile, GameMode) -> Void
@@ -23,10 +24,10 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 30) {
                     masthead
                     themeSelector
-                    if geometry.size.width > 780 {
-                        HStack(alignment: .top, spacing: 32) {
+                    if geometry.size.width >= 720 && !typeSize.isAccessibilitySize {
+                        HStack(alignment: .top, spacing: 24) {
                             hero.frame(maxWidth: .infinity)
-                            launchPanel.frame(width: 370)
+                            launchPanel.frame(width: min(370, geometry.size.width * 0.47))
                         }
                     } else {
                         compactHero
@@ -161,7 +162,7 @@ struct HomeView: View {
                 }
                 Spacer()
                 Button { isShowingCreatePlayer = true } label: {
-                    Image(systemName: "person.badge.plus").padding(12)
+                    Image(systemName: "person.badge.plus").frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).foregroundStyle(theme.accent)
                 .accessibilityLabel("Create player")

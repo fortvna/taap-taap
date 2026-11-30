@@ -37,6 +37,8 @@ jobs:
             artifact: iPhone
           - device: iPad (A16)
             artifact: iPad
+          - device: iPad mini (A17 Pro)
+            artifact: iPad-mini
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode 16.4

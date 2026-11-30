@@ -5,6 +5,8 @@ final class ArcadeUITests: XCTestCase {
     func testThemesGameplayAndPause() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
         app.launch()
         for theme in ["studio", "sakura", "cyber"] {
             reveal(app.buttons["theme.\(theme)"], in: app, down: true)
@@ -24,6 +26,7 @@ final class ArcadeUITests: XCTestCase {
             XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "tile.")).count, 24)
             XCTAssertTrue(app.buttons["tile.23"].isHittable, "The last row must be reachable in portrait")
             XCTAssertTrue(app.buttons["tile.23"].label.contains("Row 6, column 4"))
+            assertPlayableBoard(in: app)
             let target = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "bright target")).firstMatch
             XCTAssertTrue(target.waitForExistence(timeout: 3))
             target.tap()
@@ -35,15 +38,27 @@ final class ArcadeUITests: XCTestCase {
             XCTAssertTrue(app.buttons["game.pause"].waitForExistence(timeout: 3))
             XCUIDevice.shared.orientation = .landscapeLeft
             waitForOrientation(landscape: true, app: app)
-            // Synchronize through real interactions after the system rotation.
-            app.buttons["game.pause"].tap()
+            XCTAssertTrue(app.buttons["game.resume"].waitForExistence(timeout: 5), "Reflow must pause the run")
             app.buttons["game.resume"].tap()
             XCTAssertTrue(app.buttons["tile.23"].isHittable, "The last row must be reachable in landscape")
+            XCTAssertTrue(app.buttons["tile.23"].label.contains("Row 4, column 6"))
+            assertPlayableBoard(in: app)
             capture("\(theme)-landscape", app: app)
             app.buttons["game.pause"].tap()
             app.buttons["game.leave"].tap()
             XCUIDevice.shared.orientation = .portrait
             waitForOrientation(landscape: false, app: app)
+        }
+    }
+
+    private func assertPlayableBoard(in app: XCUIApplication) {
+        let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "tile."))
+        for tile in tiles.allElementsBoundByIndex {
+            let frame = tile.frame
+            XCTAssertGreaterThanOrEqual(frame.width, 44, tile.identifier)
+            XCTAssertGreaterThanOrEqual(frame.height, 44, tile.identifier)
+            XCTAssertTrue(app.frame.contains(frame), "Tile outside the window: \(tile.identifier)")
+            XCTAssertTrue(tile.isHittable, tile.identifier)
         }
     }
 

@@ -9,11 +9,13 @@ struct GameView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.gameTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @StateObject private var viewModel: GameViewModel
     @State private var didPersistResult = false
     @State private var hitTile: Int?
     @State private var showHit = false
-    private let keys = Array("1234qwerasdfzxcv5678tyui")
+    private static let portraitKeys = Array("1234qwerasdfzxcv5678tyui")
+    private static let landscapeKeys = Array("123456qwertyasdfghzxcvbn")
 
     init(player: PlayerProfile, mode: GameMode, homeViewModel: HomeViewModel) {
         self.player = player
@@ -24,26 +26,19 @@ struct GameView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let compact = geometry.size.width > geometry.size.height && geometry.size.height < 500
-            let wide = geometry.size.width > 740 || compact
-            let columns = compact ? viewModel.rows : viewModel.columns
-            let maximumBoardWidth = boardWidth(in: geometry.size, columns: columns, compact: compact, wide: wide)
-            ScrollView {
-                VStack(spacing: compact ? 8 : 20) {
-                    topBar
-                    if wide {
-                        HStack(alignment: .top, spacing: compact ? 16 : 28) {
-                            playfield(columns: columns, compact: compact).frame(maxWidth: maximumBoardWidth)
-                            dashboard(compact: compact).frame(width: 245)
-                        }
-                    } else {
-                        scoreStrip
-                        playfield(columns: columns, compact: false).frame(maxWidth: maximumBoardWidth)
-                        statusStrip
-                    }
+            let landscape = geometry.size.width > geometry.size.height
+            let columns = landscape ? viewModel.rows : viewModel.columns
+            let compact = landscape && geometry.size.height < 500
+            let sidebar = landscape && geometry.size.width >= 640 && !typeSize.isAccessibilitySize
+            let sidebarWidth = min(252, geometry.size.width * 0.30)
+            ViewThatFits(in: .vertical) {
+                gameContent(columns: columns, compact: compact, sidebar: sidebar, sidebarWidth: sidebarWidth)
+                ScrollView {
+                    gameContent(columns: columns, compact: compact, sidebar: sidebar, sidebarWidth: sidebarWidth)
                 }
-                .padding(compact ? 8 : 24).frame(maxWidth: 1000).frame(maxWidth: .infinity)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onChange(of: columns) { _, _ in viewModel.pause() }
             .disabled(viewModel.state.isPaused || viewModel.state.isGameOver)
             .accessibilityHidden(viewModel.state.isPaused || viewModel.state.isGameOver)
             .overlay {
@@ -71,14 +66,24 @@ struct GameView: View {
         }
     }
 
-    private func boardWidth(in size: CGSize, columns: Int, compact: Bool, wide: Bool) -> CGFloat {
-        let rows = viewModel.rows * viewModel.columns / columns
-        let gap: CGFloat = compact ? 6 : 10
-        let inset: CGFloat = compact ? 12 : 24
-        let reservedHeight: CGFloat = compact ? 112 : (wide ? 210 : 310)
-        let cellHeight = (size.height - reservedHeight - inset - CGFloat(rows - 1) * gap) / CGFloat(rows)
-        let cellSize = max(compact ? 36 : 44, cellHeight)
-        return min(540, CGFloat(columns) * cellSize + CGFloat(columns - 1) * gap + inset)
+    private func gameContent(columns: Int, compact: Bool, sidebar: Bool, sidebarWidth: CGFloat) -> some View {
+        VStack(spacing: compact ? 8 : 14) {
+            topBar
+            if sidebar {
+                HStack(alignment: .top, spacing: compact ? 12 : 22) {
+                    playfield(columns: columns, compact: compact)
+                        .frame(maxWidth: .infinity)
+                    dashboard(compact: compact).frame(width: sidebarWidth)
+                }
+            } else {
+                scoreStrip
+                playfield(columns: columns, compact: compact)
+                statusStrip
+            }
+        }
+        .padding(compact ? 8 : 16)
+        .frame(maxWidth: 1080)
+        .frame(maxWidth: .infinity)
     }
 
     private var topBar: some View {
@@ -139,12 +144,12 @@ struct GameView: View {
                 RoundedRectangle(cornerRadius: 3).fill(theme.accent)
                     .frame(width: geometry.size.width * viewModel.state.targetProgress)
             }.frame(height: 5).accessibilityHidden(true)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: compact ? 6 : 10), count: columns), spacing: compact ? 6 : 10) {
+            GameBoardLayout(geometry: BoardGeometry(columns: columns, rows: viewModel.rows * viewModel.columns / columns,
+                                                   gap: compact ? 6 : 8, inset: compact ? 6 : 10)) {
                 ForEach(0..<(viewModel.rows * viewModel.columns), id: \.self) { index in
                     tile(index, columns: columns)
                 }
             }
-            .padding(compact ? 6 : 12)
             .background(theme.panel, in: RoundedRectangle(cornerRadius: theme.corner + 8))
             .overlay(RoundedRectangle(cornerRadius: theme.corner + 8).strokeBorder(theme.ink.opacity(0.09)))
             .accessibilityElement(children: .contain)
@@ -155,6 +160,7 @@ struct GameView: View {
     }
 
     private func tile(_ index: Int, columns: Int) -> some View {
+        let keys = columns == viewModel.columns ? Self.portraitKeys : Self.landscapeKeys
         let active = index == viewModel.state.activeTileIndex
         let power = active ? viewModel.state.powerUp : nil
         return Button {
@@ -192,8 +198,8 @@ struct GameView: View {
                         .transition(.scale.combined(with: .opacity))
                 }
             }
-            .aspectRatio(1, contentMode: .fit)
-            .contentShape(RoundedRectangle(cornerRadius: theme.corner * 0.6))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .keyboardShortcut(KeyEquivalent(keys[index]), modifiers: [])
@@ -249,7 +255,7 @@ struct GameView: View {
                 }.arcadePanel()
             }
             #if os(macOS)
-            Text("Keys: 1234 / QWER / ASDF / ZXCV / 5678 / TYUI\nSpace to pause or resume")
+            Text("Keys: 123456 / QWERTY / ASDFGH / ZXCVBN\nSpace to pause or resume")
                 .font(.caption).foregroundStyle(theme.muted)
             #endif
         }
@@ -276,7 +282,7 @@ struct GameView: View {
             if mode == .zen {
                 Button("Finish practice & save") { viewModel.finish() }.buttonStyle(.bordered)
             }
-            Button("Leave game") { dismiss() }.buttonStyle(.plain).foregroundStyle(theme.muted)
+            Button { dismiss() } label: { Text("Leave game").frame(minHeight: 44) }.buttonStyle(.plain).foregroundStyle(theme.muted)
                 .accessibilityIdentifier("game.leave")
         }
     }
@@ -300,7 +306,7 @@ struct GameView: View {
                 homeViewModel.markGameStarted(for: player)
                 viewModel.start()
             }.buttonStyle(ArcadeButtonStyle())
-            Button("Back to arcade") { dismiss() }.buttonStyle(.plain).foregroundStyle(theme.muted)
+            Button { dismiss() } label: { Text("Back to arcade").frame(minHeight: 44) }.buttonStyle(.plain).foregroundStyle(theme.muted)
         }
     }
 
