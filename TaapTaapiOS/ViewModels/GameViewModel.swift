@@ -12,8 +12,15 @@ final class GameViewModel: ObservableObject {
     // Wall-clock changes must not advance or rewind a game. Anchor Date to uptime.
     private let origin = Date.now
     private let originUptime = ProcessInfo.processInfo.systemUptime
+    #if DEBUG
+    // A simulator UI test can spend longer locating a button than its target lifetime.
+    private let fixedTestClock = ProcessInfo.processInfo.arguments.contains("-fixed-game-clock")
+    #endif
     private var now: Date {
-        origin.addingTimeInterval(ProcessInfo.processInfo.systemUptime - originUptime)
+        #if DEBUG
+        if fixedTestClock { return origin }
+        #endif
+        return origin.addingTimeInterval(ProcessInfo.processInfo.systemUptime - originUptime)
     }
 
     var rows: Int { engine.configuration.rows }
@@ -75,6 +82,9 @@ final class GameViewModel: ObservableObject {
 
     private func connectTimer() {
         stop()
+        #if DEBUG
+        if fixedTestClock { return }
+        #endif
         timerCancellable = Timer.publish(every: 1.0 / 30, on: .main, in: .common)
             .autoconnect().sink { [weak self] _ in
                 guard let self else { return }

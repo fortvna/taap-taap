@@ -28,7 +28,7 @@ jobs:
         run: xcodebuild -project TaapTaap.xcodeproj -scheme TaapTaapMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
   interface:
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -50,7 +50,7 @@ jobs:
       - name: Prepare simulator
         run: python3 scripts/prepare_simulator.py '${{ matrix.device }}'
       - name: Exercise themes, gameplay, and rotation
-        run: xcodebuild -project TaapTaap.xcodeproj -scheme TaapTaap -destination 'platform=iOS Simulator,id=${{ env.TAAP_SIMULATOR_UDID }}' -resultBundlePath Results.xcresult CODE_SIGNING_ALLOWED=NO test
+        run: xcodebuild -project TaapTaap.xcodeproj -scheme TaapTaap -destination 'platform=iOS Simulator,id=${{ env.TAAP_SIMULATOR_UDID }}' -parallel-testing-enabled NO -resultBundlePath Results.xcresult CODE_SIGNING_ALLOWED=NO test
       - name: Export screenshots
         if: always()
         run: |

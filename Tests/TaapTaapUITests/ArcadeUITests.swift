@@ -7,6 +7,7 @@ final class ArcadeUITests: XCTestCase {
         let app = XCUIApplication()
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
+        app.launchArguments.append("-fixed-game-clock")
         app.launch()
         for theme in ["studio", "sakura", "cyber"] {
             XCTAssertTrue(app.buttons["home.settings"].isHittable)
@@ -40,7 +41,7 @@ final class ArcadeUITests: XCTestCase {
             tapCenter(of: app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "unlit")).firstMatch, in: app)
             XCTAssertEqual(app.descendants(matching: .any)["game.feedback"].label, "FIND YOUR RHYTHM")
             capture("\(theme)-game", app: app)
-            assertPlayableBoard(in: app)
+            try assertPlayableBoard(in: app)
             app.buttons["game.pause"].tap()
             XCTAssertTrue(app.buttons["game.resume"].waitForExistence(timeout: 3))
             capture("\(theme)-pause", app: app)
@@ -51,7 +52,7 @@ final class ArcadeUITests: XCTestCase {
             XCTAssertTrue(app.buttons["game.resume"].waitForExistence(timeout: 5), "Reflow must pause the run")
             app.buttons["game.resume"].tap()
             XCTAssertTrue(app.buttons["tile.23"].label.contains("Row 4, column 6"))
-            assertPlayableBoard(in: app)
+            try assertPlayableBoard(in: app)
             capture("\(theme)-landscape", app: app)
             app.buttons["game.pause"].tap()
             app.buttons["game.leave"].tap()
@@ -61,12 +62,13 @@ final class ArcadeUITests: XCTestCase {
         }
     }
 
-    private func assertPlayableBoard(in app: XCUIApplication) {
+    private func assertPlayableBoard(in app: XCUIApplication) throws {
         // Check every touch target, then exercise the bottom row using screen coordinates.
-        let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "tile."))
+        let board = try app.descendants(matching: .any)["game.board"].snapshot()
+        let tiles = board.children.filter { $0.identifier.hasPrefix("tile.") }
         XCTAssertEqual(tiles.count, 24)
         let window = app.frame
-        for tile in tiles.allElementsBoundByAccessibilityElement {
+        for tile in tiles {
             let frame = tile.frame
             XCTAssertGreaterThanOrEqual(frame.width, 44, tile.identifier)
             XCTAssertGreaterThanOrEqual(frame.height, 44, tile.identifier)
@@ -80,10 +82,12 @@ final class ArcadeUITests: XCTestCase {
     }
 
     private func tapCenter(of element: XCUIElement, in app: XCUIApplication) {
-        let point = CGPoint(x: element.frame.midX, y: element.frame.midY)
-        XCTAssertTrue(app.frame.contains(point))
+        let frame = element.frame
+        let window = app.frame
+        let point = CGPoint(x: frame.midX, y: frame.midY)
+        XCTAssertTrue(window.contains(point), "Touch target outside the window: \(frame)")
         app.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: point.x - app.frame.minX, dy: point.y - app.frame.minY)).tap()
+            .withOffset(CGVector(dx: point.x - window.minX, dy: point.y - window.minY)).tap()
     }
 
     private func waitForOrientation(landscape: Bool, app: XCUIApplication) {
