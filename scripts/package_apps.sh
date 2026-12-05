@@ -30,16 +30,7 @@ sim_app="$build_root/simulator/Build/Products/Release-iphonesimulator/TaapTaap.a
 lipo "$sim_app/TaapTaap" -verify_arch arm64 x86_64
 ditto -c -k --sequesterRsrc --keepParent "$sim_app" dist/TaapTaap-iOS-Simulator.zip
 
-# A device build is useful for developers who supply their own signing identity.
-# This archive is deliberately labelled unsigned; it is not directly installable.
-xcodebuild -quiet -project TaapTaap.xcodeproj -scheme TaapTaap \
-  -configuration Release -destination 'generic/platform=iOS' \
-  -derivedDataPath "$build_root/ios" CODE_SIGNING_ALLOWED=NO build
-ios_app="$build_root/ios/Build/Products/Release-iphoneos/TaapTaap.app"
-lipo "$ios_app/TaapTaap" -verify_arch arm64
-mkdir -p "$build_root/device/Payload"
-ditto "$ios_app" "$build_root/device/Payload/TaapTaap.app"
-ditto -c -k --keepParent "$build_root/device/Payload" dist/TaapTaap-iOS-iPadOS-unsigned.ipa
+bash scripts/build_ipa.sh unsigned
 
 cp docs/DOWNLOADS.md dist/INSTALL.md
 (cd dist && shasum -a 256 ./*.zip ./*.ipa INSTALL.md > SHA256SUMS.txt)

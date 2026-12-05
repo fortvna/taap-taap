@@ -43,6 +43,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.fortvna.taaptaap
         PRODUCT_NAME: TaapTaap
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
         SUPPORTS_MACCATALYST: NO
@@ -54,6 +55,7 @@ targets:
       - path: TaapTaapiOS
         excludes:
           - Resources/Info.plist
+          - Resources/Assets.xcassets
           - "**/*.md"
     dependencies:
       - package: TaapTaapCore
